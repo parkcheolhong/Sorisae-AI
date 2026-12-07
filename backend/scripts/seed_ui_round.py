@@ -1,15 +1,24 @@
 from __future__ import annotations
 
+import os
 import sys
 
 from backend.auth import get_password_hash
 from backend.marketplace.database import SessionLocal
 from backend.marketplace.models import User
 
+_MISSING_ENV_MSG = (
+    "SEED_ADMIN_PASSWORD env 변수가 설정되지 않았습니다.\n"
+    "부팅 환경에 admin 시드 비밀번호를 env로 전달하세요 (보안상 리포에 비밀번호를 포함하지 않습니다)."
+)
+
 
 def upsert(round_key: str) -> None:
     admin_email = 'ui.admin.round@devanalysis.local'
-    admin_password = 'RoundUi!20260426'
+    admin_password = os.getenv("SEED_ADMIN_PASSWORD", "").strip()
+    if not admin_password:
+        print(_MISSING_ENV_MSG)
+        raise SystemExit(2)
     target_map = {
         'A': ('ui.pod.round.a@devanalysis.local', 'ui_pod_round_a_20260426'),
         'B': ('ui.pod.round.b@devanalysis.local', 'ui_pod_round_b_20260426'),
