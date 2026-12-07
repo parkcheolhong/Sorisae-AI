@@ -1108,8 +1108,11 @@ def _gpu_snapshot() -> Dict[str, Any]:
         state = "ok"
         note = "VRAM 상주 비중은 높지만 실제 GPU 연산 부하는 매우 낮습니다. 로드된 모델 또는 캐시 상주 상태로 해석합니다."
     elif peak_util >= gpu_critical_percent or (peak_usage >= gpu_critical_percent and peak_util >= 35) or (peak_usage >= vram_warning_percent and peak_util >= gpu_critical_percent):
-        state = "critical"
-        note = "GPU 사용률 또는 VRAM 점유율이 위험 수위입니다. 모델 프로필과 동시 추론 수를 즉시 낮추세요."
+        # P0-1 (2026-12-07): GPU 부하는 실패가 아님 — health 전체 status가 부하만으로
+        # critical로 떨어지면 알람 피로가 생긴다(원진 실측: 추론 부하 시 critical flap).
+        # warning으로 cap 하고, critical은 실제 런타임 실패(부재/프롭 에러)에만 예약한다.
+        state = "warning"
+        note = "GPU 사용률 또는 VRAM 점유율이 고부하 수준입니다(부하 경고 — 실패 아님). 모델 프로필과 동시 추론 수를 점검하세요."
     elif peak_util >= gpu_warning_percent or (peak_usage >= vram_warning_percent and peak_util >= 35):
         state = "warning"
         note = "GPU 사용량이 높습니다. 대형 모델 동시 실행과 레이어 오프로드 설정을 점검하세요."
