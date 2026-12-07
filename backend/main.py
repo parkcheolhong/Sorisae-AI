@@ -1058,6 +1058,14 @@ def _gpu_snapshot() -> Dict[str, Any]:
     )
     if not gpu_runtime.get("available"):
         raw_error = gpu_runtime.get("error") if isinstance(gpu_runtime, dict) else None
+        if os.getenv("RUNTIME_GPU_EXPECTED", "1").strip() == "0":
+            return {
+                "available": False,
+                "state": "disabled",
+                "note": "CPU 전용(RUNTIME_GPU_EXPECTED=0) 구성입니다. GPU 체크는 대상에서 제외됩니다.",
+                "devices": [],
+                "error": _sanitize_diagnostic_error(raw_error, "gpu_runtime_unavailable"),
+            }
         return {
             "available": False,
             "state": "warning",
